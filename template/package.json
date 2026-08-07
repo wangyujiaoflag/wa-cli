@@ -1,0 +1,41 @@
+{
+  "name": "wa-app",
+  "version": "1.0.0",
+  "description": "web-admin 应用（由 @wyj-fe/wa-cli 生成）",
+  "main": "server.ts",
+  "scripts": {
+    "lint": "eslint . --ext .vue,.js,.jsx,.ts,.tsx --quiet --fix",
+    "lint:check": "eslint . --ext .vue,.js,.jsx,.ts,.tsx --quiet",
+    "format": "prettier --write \"**/*.{js,ts,vue,css}\"",
+    "prepare": "husky",
+    "dev:web": "web-admin dev",
+    "build:node": "web-admin build:node",
+    "build": "web-admin build",
+    "dev": "_ENV=dev nodemon --exec tsx server.ts",
+    "prod": "_ENV=prod node dist/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@wyj-fe/web-admin": "^1.0.0"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.1",
+    "@commitlint/config-conventional": "^21.2.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.1.2",
+    "eslint": "^10.8.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.6",
+    "eslint-plugin-vue": "^10.10.0",
+    "globals": "^17.9.0",
+    "husky": "^9.1.7",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.9.6",
+    "typescript": "5.7.3",
+    "tsx": "^4.23.7",
+    "typescript-eslint": "^8.66.0"
+  },
+  "private": true
+}

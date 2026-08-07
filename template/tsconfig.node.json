@@ -1,0 +1,35 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // 业务侧服务端编译（server / app / config / model -> CommonJS JS），
+    // 与前端 ESM（webpack 处理）互补，实现 CJS/ESM 混用；
+    // Node16 解析支持包 exports，类型直接来自 @wyj-fe/web-admin，无需 paths
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    // 产物统一收拢到 dist/，与 TS 源码隔离，不污染开发目录
+    "outDir": "./dist",
+    "rootDir": ".",
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "declarationMap": false,
+    "noEmitOnError": false
+  },
+  "include": [
+    "server.ts",
+    "app/controller/**/*.ts",
+    "app/service/**/*.ts",
+    "app/middleware/**/*.ts",
+    "app/middleware.ts",
+    "app/router/**/*.ts",
+    "app/router-schema/**/*.ts",
+    "app/extend/**/*.ts",
+    "config/**/*.ts",
+    "model/**/*.ts"
+  ],
+  "exclude": ["node_modules", "app/pages", "app/public", "types", "dist"]
+}

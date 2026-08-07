@@ -1,0 +1,55 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    // 前端 + 业务侧统一在此做 IDE 类型检查：
+    // - app/pages/** 为 ESM，由 webpack 处理
+    // - app/controller、service、router、middleware、config、model 等业务侧服务端文件
+    //   既可用 CJS（module.exports/require）也可用 ESM（import/export），
+    //   编译以 tsconfig.node.json（CommonJS）为准
+    "module": "ESNext",
+    // 模拟 Webpack/Vite 的解析逻辑，允许不带扩展名导入 .ts/.vue
+    "moduleResolution": "Bundler",
+    "target": "ESNext",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noImplicitAny": false,
+    // 显式声明 node 类型：确保 npm/yarn/pnpm 与任意 TS 版本下业务侧
+    // CJS 文件（require/module）都能拿到 Node 全局类型
+    "types": ["node"],
+    // 别名配置：IDE 与构建期解析保持一致
+    // - $sys*：框架内置（指向已安装的 @wyj-fe/web-admin，构建期由框架 webpack 自动解析）
+    // - $business*：业务侧（指向当前工程，构建期同样由框架 webpack 自动解析）
+    "paths": {
+      "$sysTypes/*": ["./node_modules/@wyj-fe/web-admin/dist/types/*"],
+      "$sysPages/*": ["./node_modules/@wyj-fe/web-admin/dist/app/pages/*"],
+      "$sysCommon/*": ["./node_modules/@wyj-fe/web-admin/dist/app/pages/common/*"],
+      "$sysWidgets/*": ["./node_modules/@wyj-fe/web-admin/dist/app/pages/widgets/*"],
+      "$sysStore/*": ["./node_modules/@wyj-fe/web-admin/dist/app/pages/store/*"],
+      "$sysHooks/*": ["./node_modules/@wyj-fe/web-admin/dist/app/pages/hooks/*"],
+      "$sysCurl": ["./node_modules/@wyj-fe/web-admin/dist/app/pages/common/curl.ts"],
+      "$sysUtils": ["./node_modules/@wyj-fe/web-admin/dist/app/pages/common/utils.ts"],
+      "$sysBoot": ["./node_modules/@wyj-fe/web-admin/dist/app/pages/boot.ts"],
+      "$sysHeaderContainer": ["./node_modules/@wyj-fe/web-admin/dist/app/pages/widgets/header-container/header-container.vue"],
+      "$sysSideContainer": ["./node_modules/@wyj-fe/web-admin/dist/app/pages/widgets/side-container/side-container.vue"],
+      "$sysSchemaTable": ["./node_modules/@wyj-fe/web-admin/dist/app/pages/widgets/schema-table/schema-table.vue"],
+      "$sysSchemaForm": ["./node_modules/@wyj-fe/web-admin/dist/app/pages/widgets/schema-form/schema-form.vue"],
+      "$sysSchemaSearchBar": ["./node_modules/@wyj-fe/web-admin/dist/app/pages/widgets/schema-search-bar/schema-search-bar.vue"],
+      "$businessPages/*": ["./app/pages/*"],
+      "$businessCommon/*": ["./app/pages/common/*"],
+      "$businessWidgets/*": ["./app/pages/widgets/*"],
+      "$businessStore/*": ["./app/pages/store/*"],
+      "$businessHooks/*": ["./app/pages/hooks/*"],
+      "$businessTypes/*": ["./types/*"],
+      "$businessCurl": ["./app/pages/common/curl.ts"],
+      "$businessUtils": ["./app/pages/common/utils.ts"],
+      "$businessBoot": ["./app/pages/boot.ts"]
+    }
+    // 类型也可从包入口直接导入：import type { Model } from "@wyj-fe/web-admin/types"
+  },
+  "exclude": ["node_modules", "dist"]
+}
