@@ -1,6 +1,6 @@
 {
   "name": "@wyj-fe/wa-cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "web-admin 脚手架：一键生成完整的前后端工程（含 git/commitlint/husky/eslint/prettier 基建）",
   "bin": {
     "wa-cli": "bin/index.js"

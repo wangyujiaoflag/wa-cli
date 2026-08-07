@@ -18,7 +18,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@wyj-fe/web-admin": "^1.0.0"
+    "@wyj-fe/web-admin": "^2.0.1"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.1",

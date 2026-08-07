@@ -85,16 +85,44 @@ function create(cwd, createArgs = []) {
     }
   }
 
-  // pnpm 场景自动生成 .npmrc：将包内依赖提升到根 node_modules，消费者无需手动安装 peer 依赖
-  // （npm/yarn 默认平铺提升，无需该配置）
-  const isPnpm =
-    fs.existsSync(path.resolve(cwd, "pnpm-lock.yaml")) || (process.env.npm_config_user_agent || "").includes("pnpm");
+  // 注入 @wyj-fe/web-admin 最新版本：脚手架模板无需随框架版本迭代而更新
+  // （template/package.json 中的版本仅作为离线/获取失败时的兜底）
+  try {
+    const latest = execSync("npm view @wyj-fe/web-admin version", {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 15000,
+    })
+      .trim()
+      .split("\n")[0];
+    if (latest) {
+      const pkgPath = path.resolve(cwd, "package.json");
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+      if (pkg.dependencies && pkg.dependencies["@wyj-fe/web-admin"]) {
+        pkg.dependencies["@wyj-fe/web-admin"] = `^${latest}`;
+        fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+        console.log(`[wa-cli] @wyj-fe/web-admin 已注入最新版本 ^${latest}，无需随框架版本手动更新脚手架`);
+      }
+    }
+  } catch (error) {
+    console.log("[wa-cli] 获取 @wyj-fe/web-admin 最新版本失败，沿用模板默认版本");
+  }
+
+  // pnpm 场景自动生成 .npmrc：将包内依赖提升到根 node_modules，消费者无需手动安装框架依赖
+  // （npm/yarn 默认平铺提升，无需该配置；shamefully-hoist 对 npm/yarn 无副作用，会被自动忽略）
+  // 检测规则：存在 pnpm-lock.yaml 视为 pnpm；存在 package-lock.json/yarn.lock 视为 npm/yarn；
+  // 均不存在时（例如通过 npx 在空目录创建，此时 npm_config_user_agent 无法反映真实意图）默认按 pnpm 生成，
+  // 避免漏生成导致 pnpm 下框架依赖无法从业务代码解析
+  const hasPnpmLock = fs.existsSync(path.resolve(cwd, "pnpm-lock.yaml"));
+  const hasNpmOrYarnLock =
+    fs.existsSync(path.resolve(cwd, "package-lock.json")) || fs.existsSync(path.resolve(cwd, "yarn.lock"));
+  const isPnpm = hasPnpmLock || !hasNpmOrYarnLock;
   if (isPnpm && !fs.existsSync(path.resolve(cwd, ".npmrc"))) {
     fs.writeFileSync(
       path.resolve(cwd, ".npmrc"),
-      "# @wyj-fe/wa-cli 自动生成：pnpm 依赖提升，消费者无需手动安装 peer 依赖\nshamefully-hoist=true\n"
+      "# @wyj-fe/wa-cli 自动生成：pnpm 依赖提升到根 node_modules，消费者无需手动安装框架依赖\n# 该配置仅对 pnpm 生效（npm/yarn 自动忽略）\nshamefully-hoist=true\n"
     );
-    console.log("[wa-cli] 检测到 pnpm，已生成 .npmrc，请重新执行 pnpm install 使其生效");
+    console.log("[wa-cli] 已生成 .npmrc（pnpm 依赖提升），请重新执行 pnpm install 使其生效");
   }
 
   console.log("");
